@@ -2,8 +2,18 @@
 
 #include <iostream>
 
+EventLog::EventLog(unsigned selected, bool separateErrors)
+	: mask(selected), infoPath(separateErrors ? "info.log" : "game.log"),
+	  errorPath(separateErrors ? "errors.log" : "game.log") {}
+
 EventLog& EventLog::instance() {
-	static EventLog log;
+	static EventLog log(0, false);
+	return log;
+}
+
+EventLog& EventLog::initialize(unsigned selected, bool separateErrors) {
+	auto& log = instance();
+	log = EventLog(selected, separateErrors);
 	return log;
 }
 
