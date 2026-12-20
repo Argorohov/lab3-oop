@@ -3,27 +3,27 @@
 
 namespace {
 	constexpr const char* smallSquare = u8"■";
-	constexpr const char* glyphs[] = {u8"🤖", u8"🟢", u8"🔴", u8"🧱", u8"🏭", u8"🏜️", u8"🧊", "."};
+	constexpr const char* wideSymbols[] = {u8"⬛", u8"🤖", u8"🟢", u8"🔴", u8"🧱", u8"🏭", u8"🏜️", u8"🧊"};
 }
 
 int FieldPalette::symbolWidth(const std::string& symbol) {
 	if (symbol == smallSquare) return 1;
-	if (symbol == u8"⬛") return 2;
 	if (symbol.size() == 1 && symbol[0] >= '!' && symbol[0] <= '~') return 1;
-	for (const char* glyph : glyphs) {
+	for (const char* glyph : wideSymbols) {
 		if (symbol == glyph) return 2;
 	}
 	return 0;
 }
 
-FieldPalette::FieldPalette() {
-	const int colors[] = {36, 32, 31, 37, 35, 33, 94, 90};
-	for (std::size_t mode = 0; mode < symbols.size(); ++mode) {
-		for (std::size_t entity = 0; entity < symbols[mode].size(); ++entity) {
-			setSymbol(static_cast<DisplayMode>(mode), static_cast<Entity>(entity), glyphs[entity], colors[entity]);
+FieldPalette::FieldPalette(const std::array<EntityStyle, 8>& styles, int dimmedColor)
+	: dimmedColor(dimmedColor) {
+	for (std::size_t entity = 0; entity < styles.size(); ++entity) {
+		const auto& style = styles[entity];
+		dimmedSymbols[entity] = style.dimmedSymbol;
+		for (std::size_t mode = 0; mode < symbols.size(); ++mode) {
+			setSymbol(static_cast<DisplayMode>(mode), static_cast<Entity>(entity), style.symbol, style.color);
 		}
 	}
-	setSymbol(DisplayMode::Statuses, Entity::Floor, ".", 95);
 }
 
 void FieldPalette::setSymbol(DisplayMode mode, Entity entity, const std::string& symbol, int color) {
@@ -31,8 +31,8 @@ void FieldPalette::setSymbol(DisplayMode mode, Entity entity, const std::string&
 	const bool narrow = symbolWidth(symbol) == 1;
 	style.normal = "\033[" + std::to_string(color) + "m" + symbol + "\033[0m" + (narrow ? " " : "");
 	// Color emoji have their own palette, so use monochrome glyphs for dimmed cells.
-	constexpr const char* monochrome[] = {"@", "a", "e", "#", "F", ":", "~", "."};
-	style.dimmed = "\033[90m" + (narrow && symbol != smallSquare ? symbol : monochrome[static_cast<std::size_t>(entity)]) + "\033[0m ";
+	const auto dimmed = narrow && symbol != smallSquare ? symbol : std::string(1, dimmedSymbols.at(static_cast<std::size_t>(entity)));
+	style.dimmed = "\033[" + std::to_string(dimmedColor) + "m" + dimmed + "\033[0m ";
 }
 
 void FieldPalette::setHighlight(DisplayMode mode, int background) {

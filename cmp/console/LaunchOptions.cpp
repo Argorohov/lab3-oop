@@ -40,9 +40,7 @@ void LaunchOptions::selectCategories(const std::string& list) {
 }
 
 void LaunchOptions::run() const {
-	auto& log = EventLog::instance();
-	if (separateErrors) log.configure<true>(categories);
-	else log.configure<false>(categories);
+	auto& log = EventLog::initialize(categories, separateErrors);
 	log.write(EventLog::Category::Program, "Запуск программы");
 	if (theme.empty()) {
 		PlayerTurn console(StandardTheme{});

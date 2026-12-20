@@ -1,4 +1,5 @@
 #include "FileTheme.h"
+#include "StandardTheme.h"
 
 #include <fstream>
 #include <map>
@@ -21,7 +22,7 @@ FieldPalette FileTheme::palette() const {
 		{"player", Entity::Player}, {"ally", Entity::Ally}, {"enemy", Entity::Enemy}, {"wall", Entity::Wall},
 		{"factory", Entity::Factory}, {"sand", Entity::Sand}, {"ice", Entity::Ice}, {"floor", Entity::Floor}
 	};
-	FieldPalette result;
+	FieldPalette result = StandardTheme{}.palette();
 	std::set<std::pair<std::string, std::string>> assigned;
 	std::string line;
 	int lineNumber = 0;
